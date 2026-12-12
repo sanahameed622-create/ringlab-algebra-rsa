@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RingLab | Interactive Algebra & RSA Studio</title>
+<style>
+:root{
+ --bg:#0b1220;--panel:#111c2e;--panel2:#142438;--teal:#2dd4bf;--teal2:#123b3a;
+ --lav:#c4b5fd;--gold:#f59e0b;--white:#f8fafc;--muted:#9aabc0;--line:#26364a;
+ --red:#fb7185;--green:#86efac;--shadow:0 18px 50px rgba(0,0,0,.25)
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#173344 0,transparent 35%),radial-gradient(ellipse at 90% 15%,#282347 0,transparent 30%),var(--bg);color:var(--white);font:15px/1.6 Inter,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside{padding:26px 18px;background:rgba(8,15,27,.88);border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
+.logo{display:flex;gap:12px;align-items:center;padding:6px 10px 24px}
+.logo-mark{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--lav));display:grid;place-items:center;color:#0b1220;font-weight:900;font-size:22px}
+.logo strong{display:block;font-size:18px;letter-spacing:.3px}.logo small{color:var(--muted)}
+.nav-label{color:#71849b;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:15px 12px 7px}
+nav button{width:100%;text-align:left;color:#b7c5d6;background:transparent;border:1px solid transparent;border-radius:12px;padding:11px 12px;margin:3px 0;transition:.2s}
+nav button:hover,nav button.active{background:linear-gradient(90deg,rgba(45,212,191,.13),rgba(196,181,253,.07));border-color:#254b56;color:var(--white)}
+nav button.active{box-shadow:inset 3px 0 var(--teal)}
+.aside-note{position:absolute;bottom:22px;left:18px;right:18px;background:#101c2c;border:1px solid var(--line);padding:15px;border-radius:16px;color:var(--muted);font-size:12px}
+main{padding:30px clamp(18px,4vw,52px);max-width:1500px;width:100%;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.tag{display:inline-flex;align-items:center;gap:8px;color:var(--teal);font-size:12px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.tag:before{content:"";width:7px;height:7px;background:var(--teal);border-radius:50%;box-shadow:0 0 12px var(--teal)}
+.topbar .badge{border:1px solid #304458;background:#101c2b;padding:8px 13px;border-radius:999px;color:var(--muted);font-size:12px}
+h1{font-size:clamp(28px,4vw,45px);line-height:1.12;margin:13px 0 12px;letter-spacing:-1.2px}
+h2{font-size:23px;margin:0 0 8px}h3{margin:0 0 8px;font-size:16px}
+p{color:var(--muted);margin:0 0 14px}
+.hero{padding:32px;border-radius:25px;border:1px solid #2a4556;background:linear-gradient(135deg,rgba(18,59,58,.66),rgba(17,28,46,.88) 60%,rgba(44,37,72,.55));box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"∑  ∞  ∮  ℤ";position:absolute;right:15px;bottom:-15px;color:rgba(196,181,253,.09);font-size:105px;letter-spacing:15px;pointer-events:none}
+.hero p{max-width:650px}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{border:1px solid #31475a;background:#17273b;color:var(--white);border-radius:12px;padding:11px 15px;font-weight:700;transition:.2s}
+.btn:hover{transform:translateY(-1px);border-color:var(--teal)}
+.btn.primary{background:var(--teal);color:#0b1220;border-color:var(--teal)}
+.btn.gold{background:var(--gold);color:#0b1220;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin:20px 0}
+.card{background:rgba(17,28,46,.87);border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:0 12px 35px rgba(0,0,0,.14)}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}
+.metric{font-size:27px;color:var(--teal);font-weight:800;margin:5px 0}.metric-sub{font-size:12px;color:var(--muted)}
+.page{display:none;animation:fade .3s ease}.page.active{display:block}
+@keyframes fade{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}
+label{display:block;color:#bdcbd9;font-weight:650;font-size:13px;margin:0 0 7px}
+input,select{width:100%;background:#0b1524;color:var(--white);border:1px solid #34485d;border-radius:11px;padding:11px 12px;outline:none}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.12)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+.formrow{margin:12px 0}.output{border:1px solid #34475b;background:#0b1524;border-radius:14px;padding:14px;margin-top:13px;color:var(--white);overflow:auto}
+.math{font-family:"Cambria Math",Georgia,serif;color:var(--lav);font-size:18px}
+.tablewrap{overflow:auto;max-width:100%;margin-top:15px}
+table{border-collapse:separate;border-spacing:3px;min-width:100%}
+th,td{padding:9px 11px;text-align:center;border-radius:8px;background:#142438;border:1px solid #253a50}
+th{color:var(--teal);background:#123b3a;font-weight:800}td{color:#dbe5ef}
+.ok{color:var(--green)}.bad{color:var(--red)}.highlight{color:var(--gold)}
+.step{padding:12px;border-left:3px solid var(--teal);background:#0d1928;border-radius:0 12px 12px 0;margin:10px 0;color:#d5dfeb}
+.list{display:grid;gap:10px}.list-item{padding:14px;background:#0e1928;border:1px solid var(--line);border-radius:14px}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#1c3044;color:var(--teal);font-size:12px;margin:2px}
+.footer{border-top:1px solid var(--line);margin-top:35px;padding:18px 0;color:#70849a;font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.member{font-size:13px;color:#dbe5ef}.member span{color:var(--muted)}
+small{color:var(--muted)}
+@media(max-width:950px){.shell{grid-template-columns:minmax(0,1fr);min-width:0}aside{position:relative;height:auto;padding:12px 15px;border-right:0;border-bottom:1px solid var(--line);min-width:0;width:100%}.logo{padding:4px 5px 12px}.aside-note{display:none}nav{display:flex;overflow-x:auto;gap:6px;min-width:0;width:100%;max-width:100%;flex:0 1 auto}nav button{white-space:nowrap;flex:0 0 auto;width:auto;margin:0;padding:9px 12px}.nav-label{display:none}main{padding:22px 16px;min-width:0;width:100%}}
+@media(max-width:700px){.grid{gap:12px}.span8,.span6,.span4{grid-column:span 12}.controls{grid-template-columns:1fr}.hero{padding:22px}.hero:after{font-size:55px}h1{font-size:32px}.topbar{align-items:flex-start;flex-direction:column}.card{padding:17px}th,td{padding:7px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="logo"><div class="logo-mark">ℝ</div><div><strong>RingLab</strong><small>Algebra & RSA Studio</small></div></div>
+  <div class="nav-label">STUDIO</div>
+  <nav id="nav">
+    <button class="active" data-page="home">⌂ &nbsp; Overview</button>
+    <button data-page="rings">◈ &nbsp; Ring Explorer</button>
+    <button data-page="theorems">∑ &nbsp; Fermat & Euler Lab</button>
+    <button data-page="rsa">⌑ &nbsp; RSA Simulator</button>
+    <button data-page="learn">▤ &nbsp; Learn & Explore</button>
+    <button data-page="realworld">◎ &nbsp; Real-World Case</button>
+    <button data-page="assistant">✦ &nbsp; Algebra AI Guide</button>
+    <button data-page="extras">∴ &nbsp; Inverse & Zero Divisors</button>
+    <button data-page="crt">⊞ &nbsp; CRT Explorer</button>
+    <button data-page="present">▣ &nbsp; Presentation Mode</button>
+    <button data-page="audit">✓ &nbsp; Coverage Audit</button>
+    <button data-page="about">♧ &nbsp; Our Group</button>
+  </nav>
+  <div class="aside-note"><b style="color:var(--teal)">Interactive learning</b><br>Explore abstract algebra through examples, calculations and visual tools.</div>
+</aside>
+<main>
+<div class="topbar"><span class="tag">Interactive Mathematics Artifact</span><span class="badge">BS Mathematics · 5th Semester</span></div>
+
+<section class="page active" id="home">
+  <div class="hero">
+    <div class="tag">Welcome to the mathematics studio</div>
+    <h1>Explore Algebra.<br><span style="color:var(--teal)">Discover the structure.</span></h1>
+    <p>A hands-on journey into rings, modular arithmetic, Fermat's Little Theorem, Euler's Theorem and the mathematics behind RSA encryption.</p>
+    <div class="hero-actions"><button class="btn primary" onclick="showPage('rings')">Explore Rings ↗</button><button class="btn" onclick="showPage('rsa')">Try RSA Lab ↗</button></div>
+  </div>
+  <div class="grid">
+    <div class="card span4"><span class="pill">Module 01</span><h2>Ring Explorer</h2><p>Explore arithmetic modulo n, operation tables and algebraic properties.</p><button class="btn" onclick="showPage('rings')">Open module →</button></div>
+    <div class="card span4"><span class="pill" style="color:var(--lav)">Module 02</span><h2>Fermat & Euler</h2><p>Apply theorems to modular powers and understand the steps.</p><button class="btn" onclick="showPage('theorems')">Open module →</button></div>
+    <div class="card span4"><span class="pill" style="color:var(--gold)">Module 03</span><h2>RSA Capstone</h2><p>Generate toy keys, encrypt a number and decrypt it.</p><button class="btn" onclick="showPage('rsa')">Open module →</button></div>
+    <div class="card span6"><h3>What you will explore</h3><div class="list"><div class="list-item"><b class="math">ℤₙ</b> <small>— integers modulo n</small></div><div class="list-item"><b class="math">φ(n)</b> <small>— Euler's totient function</small></div><div class="list-item"><b class="math">aᵖ ≡ a (mod p)</b> <small>— Fermat's theorem</small></div><div class="list-item"><b class="math">c ≡ mᵉ (mod n)</b> <small>— RSA encryption</small></div></div></div>
+    <div class="card span6"><h3>Learning pathway</h3><div class="step"><b>1.</b> Understand ring structures and modular operations.</div><div class="step"><b>2.</b> Discover Fermat's and Euler's number-theoretic results.</div><div class="step"><b>3.</b> Apply these concepts in a simplified RSA simulation.</div><div class="step"><b>4.</b> Review definitions, examples and key formulas.</div></div>
+  </div>
+</section>
+
+<section class="page" id="rings">
+  <div class="tag">Module 01 · Abstract Algebra</div><h1>Ring Explorer</h1><p>Explore the arithmetic structure of <span class="math">ℤₙ</span>. Select a modulus to see its elements and operation tables.</p>
+  <div class="grid">
+    <div class="card span4"><label for="modulus">Modulus n (2–12)</label><input type="number" id="modulus" min="2" max="12" value="5"><button class="btn primary" style="margin-top:12px" onclick="renderRing()">Build ℤₙ</button><div class="output" id="ringInfo"></div></div>
+    <div class="card span8"><h3>Elements</h3><div id="elements" class="output math"></div><h3 style="margin-top:18px">Addition Table</h3><div id="addTable" class="tablewrap"></div></div>
+    <div class="card span12"><h3>Multiplication Table</h3><div id="mulTable" class="tablewrap"></div><div id="ringProperties" class="output"></div>
+      <div class="card" style="margin-top:14px"><h3>Understand the result</h3><div id="ringExplain" class="output">Build a ring to see a beginner-friendly explanation.</div></div></div>
+  </div>
+</section>
+
+<section class="page" id="theorems">
+  <div class="tag">Module 02 · Number Theory</div><h1>Fermat & Euler Lab</h1><p>Calculate modular powers and examine when Fermat's Little Theorem or Euler's Theorem applies.</p>
+  <div class="card">
+    <div class="controls">
+      <div><label for="base">Base a</label><input id="base" type="number" value="3"></div>
+      <div><label for="exponent">Exponent k</label><input id="exponent" type="number" value="100" min="0"></div>
+      <div><label for="modn">Modulus n</label><input id="modn" type="number" value="7" min="2"></div>
+    </div><button class="btn primary" onclick="calculatePower()">Calculate modular power</button><div class="output" id="powerOutput">Enter values to explore.</div>
+    <div class="card" style="margin-top:14px"><h3>Explain it simply</h3><div id="powerExplain" class="output">After calculation, the explanation will appear here.</div></div>
+  </div>
+  <div class="grid"><div class="card span6"><h3>Fermat's Little Theorem</h3><p>If p is prime and p does not divide a, then:</p><div class="output math">a<sup>p−1</sup> ≡ 1 (mod p)</div><small>It can help simplify large powers modulo a prime.</small></div><div class="card span6"><h3>Euler's Theorem</h3><p>If gcd(a,n) = 1, then:</p><div class="output math">a<sup>φ(n)</sup> ≡ 1 (mod n)</div><small>φ(n) counts positive integers up to n that are relatively prime to n.</small></div></div>
+</section>
+
+<section class="page" id="rsa">
+  <div class="tag">Module 03 · Cryptography Capstone</div><h1>RSA Simulator</h1><p>Try a simplified educational RSA demonstration with small primes. This is a teaching model, not secure real-world encryption.</p>
+  <div class="card">
+    <div class="controls">
+      <div><label for="p">Prime p (2–97)</label><input type="number" id="p" value="11"></div>
+      <div><label for="q">Prime q (2–97)</label><input type="number" id="q" value="17"></div>
+      <div><label for="e">Public exponent e</label><input type="number" id="e" value="7"></div>
+    </div><button class="btn primary" onclick="generateKeys()">Generate key pair</button><div id="keyOutput" class="output">Set p, q and e, then generate keys.</div>
+  </div>
+  <div class="grid">
+    <div class="card span6"><h3>Encrypt a numeric message</h3><p>Message m must be a number between 0 and n−1.</p><div class="formrow"><label for="message">Message m</label><input type="number" id="message" value="42"></div><button class="btn gold" onclick="encryptMessage()">Encrypt</button><div id="encryptOutput" class="output">Generate keys first.</div></div>
+    <div class="card span6"><h3>Decrypt ciphertext</h3><div class="formrow"><label for="cipher">Ciphertext c</label><input type="number" id="cipher" value=""></div><button class="btn" onclick="decryptMessage()">Decrypt</button><div id="decryptOutput" class="output">Generate keys and encrypt a message first.</div></div>
+  </div>
+  <div class="card"><h3>Why does RSA decryption work?</h3><div id="rsaProof" class="output">Generate keys to see the proof idea explained with your selected values.</div></div>
+  <div class="card"><h3>RSA mathematical workflow</h3><div class="step">1. Choose primes p and q.</div><div class="step">2. Compute n = p × q and φ(n) = (p−1)(q−1).</div><div class="step">3. Choose e such that 1 &lt; e &lt; φ(n) and gcd(e,φ(n)) = 1.</div><div class="step">4. Find d, the modular inverse of e modulo φ(n).</div><div class="step">5. Public key = (n,e); private key = (n,d).</div><div class="step">6. Encrypt: c ≡ mᵉ (mod n). Decrypt: m ≡ cᵈ (mod n).</div></div>
+</section>
+
+<section class="page" id="learn">
+  <div class="tag">Learning Library</div><h1>Learn & Explore</h1><p>Core concepts in plain language, with formulas and examples.</p>
+  <div class="grid">
+    <div class="card span6"><h3>What is a ring?</h3><p>A ring is a set equipped with addition and multiplication satisfying certain algebraic rules. Addition forms an abelian group, multiplication is associative, and multiplication distributes over addition. Depending on the definition used, a ring may or may not be required to have a multiplicative identity.</p><div class="output math">a(b+c)=ab+ac<br>(a+b)c=ac+bc</div></div>
+    <div class="card span6"><h3>What is ℤₙ?</h3><p>ℤₙ is the set of residue classes modulo n, often represented by {0,1,…,n−1}. Its arithmetic uses remainders after division by n.</p><div class="output math">8 ≡ 3 (mod 5)</div></div>
+    <div class="card span6"><h3>Fermat's Little Theorem</h3><p>For prime p and integer a not divisible by p, the power a^(p−1) has remainder 1 modulo p. An equivalent form is aᵖ ≡ a (mod p) for all integers a.</p><div class="output math">2⁶ ≡ 1 (mod 7)</div></div>
+    <div class="card span6"><h3>Euler's Theorem</h3><p>If a and n are coprime, then a raised to φ(n) is congruent to 1 modulo n. It generalizes Fermat's Little Theorem.</p><div class="output math">3⁴ ≡ 1 (mod 10)</div></div>
+    <div class="card span6"><h3>What is RSA?</h3><p>RSA is a public-key cryptosystem based on number-theoretic operations. The educational simulator illustrates key generation, encryption and decryption using modular exponentiation.</p><div class="output math">c ≡ mᵉ (mod n)<br>m ≡ cᵈ (mod n)</div></div>
+    <div class="card span6"><h3>Why modular arithmetic?</h3><p>Modular arithmetic works with remainders and creates finite number systems. It plays a central role in number theory and is used in many cryptographic constructions.</p><div class="output math">a mod n ∈ {0,…,n−1}</div></div>
+  </div>
+</section>
+
+<section class="page" id="realworld">
+  <div class="tag">Applied Mathematics · Cryptography</div><h1>Real-World Case Study</h1>
+  <p>Scenario: A student portal needs to send a confidential grade-verification token to another system. This learning demo explores how public-key cryptography can help protect information in transit—without simulating a real service or storing private data.</p>
+  <div class="grid">
+    <div class="card span6"><h3>The problem</h3><p>When systems exchange sensitive information, they need ways to protect confidentiality and verify that messages have not been altered. Public-key cryptography is one tool used in secure protocols.</p><div class="step"><b>Goal:</b> demonstrate the mathematical ideas behind public-key encryption with a toy example.</div></div>
+    <div class="card span6"><h3>Our educational solution</h3><p>Use a simplified RSA model to illustrate a public key, ciphertext and recovery of a numeric message. The demo is not a production security system.</p><div class="step"><b>Limit:</b> modern secure communication uses carefully designed protocols, padding and key management, not raw textbook RSA alone.</div></div>
+    <div class="card span12"><h3>Explore the connection</h3><div class="step"><b>Ring:</b> arithmetic is performed in ℤₙ, the integers modulo n.</div><div class="step"><b>Units:</b> invertible residues and coprimality are related to Euler's totient.</div><div class="step"><b>Theorem:</b> Fermat/Euler results help explain the exponent relationship used in RSA.</div><div class="step"><b>Application:</b> RSA is a historic public-key cryptosystem; modern practice favors standardized, secure implementations and hybrid encryption.</div><button class="btn primary" onclick="showPage('rsa')">Run the RSA demo →</button></div>
+    <div class="card span12"><h3>Other real-world links from our topics</h3><div class="list"><div class="list-item"><b>Modular arithmetic:</b> checksums, cyclic calculations, cryptographic algorithms and number theory.</div><div class="list-item"><b>Prime numbers & coprime values:</b> mathematical foundations used in number-theoretic cryptography.</div><div class="list-item"><b>Multiplicative inverse:</b> modular equations and key-generation mathematics.</div><div class="list-item"><b>Ring/field structures:</b> foundational algebra in areas of coding theory, cryptography and computation.</div></div></div>
+  </div>
+</section>
+<section class="page" id="assistant">
+  <div class="tag">Guided Learning · AI-style helper</div><h1>Algebra AI Guide</h1>
+  <p>Use this built-in guided helper for explanations in simple language. This offline HTML version is a rule-based tutor, not a connected generative AI service. It can explain the selected concepts without API keys or internet.</p>
+  <div class="card">
+    <label for="guideTopic">Choose a topic</label><select id="guideTopic"><option value="ring">Rings & ℤₙ</option><option value="fermat">Fermat's Little Theorem</option><option value="euler">Euler's Theorem</option><option value="rsa">RSA workflow</option><option value="inverse">Modular inverse</option><option value="real">Real-world cryptography</option></select>
+    <div class="formrow"><label for="guideQuestion">Ask or describe what confuses you</label><input id="guideQuestion" placeholder="e.g., Why do we use modulo? (optional)"></div>
+    <button class="btn primary" onclick="guideExplain()">Explain step by step</button><div id="guideOutput" class="output">Select a topic and press Explain step by step.</div>
+  </div>
+  <div class="card"><h3>How to add real AI later?</h3><p>A truly generative AI tutor would require a backend service and an API key or a suitably hosted model. Never place a secret API key directly inside a public HTML file. We can add a secure backend later, after the core artifact and content are checked.</p></div>
+</section>
+<section class="page" id="extras">
+ <div class="tag">Module 04 · Number Theory Tools</div><h1>Modular Inverse & Zero Divisors</h1><p>Use the Extended Euclidean Algorithm to find an inverse, and inspect zero divisors in a modular ring.</p>
+ <div class="grid"><div class="card span6"><h3>Extended Euclidean Algorithm</h3><div class="controls"><div><label for="invA">Number a</label><input id="invA" type="number" value="7"></div><div><label for="invM">Modulus m</label><input id="invM" type="number" value="40"></div></div><button class="btn primary" onclick="showInverseSteps()">Find inverse & steps</button><div class="output" id="invOutput">Try 7 modulo 40.</div></div>
+ <div class="card span6"><h3>Zero-divisor checker</h3><label for="zdN">Modulus n (2–30)</label><input id="zdN" type="number" value="8"><button class="btn primary" onclick="checkZeroDivisors()">Inspect ℤₙ</button><div class="output" id="zdOutput">Select a modulus.</div></div></div>
+ <div class="card"><h3>Why these results matter</h3><div class="step">A modular inverse of a exists exactly when gcd(a,m)=1.</div><div class="step">A nonzero zero divisor is a nonzero residue x for which some nonzero y satisfies xy ≡ 0 (mod n).</div><div class="step">In a field, every nonzero element has an inverse; therefore, fields have no nonzero zero divisors.</div></div>
+</section>
+<section class="page" id="crt"><div class="tag">Module 05 · Number Theory</div><h1>Chinese Remainder Theorem Explorer</h1><p>Explore a small pair of congruences with coprime moduli and verify the combined solution.</p><div class="card"><div class="controls"><div><label for="crtA">x ≡ a (mod m)</label><input id="crtA" type="number" value="2"></div><div><label for="crtM">Modulus m</label><input id="crtM" type="number" value="3"></div><div><label for="crtB">x ≡ b (mod n)</label><input id="crtB" type="number" value="3"></div><div><label for="crtN">Modulus n</label><input id="crtN" type="number" value="5"></div></div><button class="btn primary" onclick="solveCRT()">Find combined solution</button><div class="output" id="crtOutput">Enter coprime moduli.</div></div><div class="card"><h3>CRT idea</h3><p>If m and n are coprime, the two congruences have a unique solution modulo mn. The theorem lets us combine compatible remainder information.</p><p>RSA correctness can be discussed through the congruences modulo p and q and then combined using CRT.</p></div></section>
+<section class="page" id="present"><div class="tag">Group Presentation · Guided</div><h1>Teacher Presentation Mode</h1><p>Use this sequence for a short live demonstration. Each step includes a speaking point and a practical action.</p><div class="card"><h3 id="presentTitle">Step 1 · Start with the problem</h3><div id="presentText" class="output">Why should two systems be able to exchange a message without first sharing a secret key? Public-key cryptography offers a way to use a public key to encrypt and a private key to decrypt, within a secure protocol.</div><div class="controls"><button class="btn" onclick="presentPrev()">← Previous</button><button class="btn primary" onclick="presentNext()">Next step →</button></div><small id="presentCount">1 / 7</small></div><div class="card"><h3>Suggested live demonstration</h3><ol><li>Show ℤₙ with a prime modulus, then a composite modulus.</li><li>Identify units and zero divisors.</li><li>Calculate a modular power and discuss Fermat/Euler conditions.</li><li>Find d using the extended Euclidean algorithm.</li><li>Generate RSA keys, encrypt and decrypt a message.</li><li>Explain CRT and the proof idea.</li><li>Close with real-world limitations and safe cryptographic practice.</li></ol></div></section>
+<section class="page" id="audit"><div class="tag">Submission preparation</div><h1>Mathematical Coverage Audit</h1><p>This checklist describes the coverage built into the artifact. Use it to review the modules before submission; it is not a substitute for checking your course outline.</p><div class="grid"><div class="card span6"><h3>Ring Theory & Modular Structures</h3><div class="list"><div class="list-item">✓ Ring definition and laws</div><div class="list-item">✓ Modular addition & multiplication tables</div><div class="list-item">✓ ℤₙ elements and residue arithmetic</div><div class="list-item">✓ Multiplicative identity</div><div class="list-item">✓ Units and inverse condition gcd(a,n)=1</div><div class="list-item">✓ Zero divisors and examples</div><div class="list-item">✓ Prime modulus / field relationship</div></div></div><div class="card span6"><h3>Number Theory</h3><div class="list"><div class="list-item">✓ Primes and coprime integers</div><div class="list-item">✓ GCD</div><div class="list-item">✓ Euler totient φ(n)</div><div class="list-item">✓ Fermat's Little Theorem</div><div class="list-item">✓ Euler's Theorem</div><div class="list-item">✓ Modular exponentiation</div><div class="list-item">✓ Modular inverse / Extended Euclidean steps</div><div class="list-item">✓ Chinese Remainder Theorem exploration</div></div></div><div class="card span6"><h3>Cryptography</h3><div class="list"><div class="list-item">✓ RSA key generation</div><div class="list-item">✓ Public & private key explanation</div><div class="list-item">✓ Encryption and decryption</div><div class="list-item">✓ RSA correctness proof outline</div><div class="list-item">✓ CRT connection</div><div class="list-item">✓ Real-world problem and solution discussion</div><div class="list-item">✓ Textbook RSA limitations</div></div></div><div class="card span6"><h3>Honest limitations</h3><div class="list"><div class="list-item">! Tiny RSA values are educational only</div><div class="list-item">! No actual secure data exchange</div><div class="list-item">! Offline helper is rule-based, not generative AI</div><div class="list-item">! Browser/device testing still recommended</div><div class="list-item">! Add actual textbook/course references before submission</div></div></div></div><div class="card"><h3>Checklist for final submission</h3><p>Run each calculator with more than one example; confirm equations and explain the result aloud. Open the file in Chrome and Edge, check mobile width, and prepare screenshots of the modules.</p></div></section>
+<section class="page" id="about">
+  <div class="tag">Artifact 04 · Group 08</div><h1>About Our Group</h1><p>Ring Explorer + Fermat/Euler RSA Capstone</p>
+  <div class="grid"><div class="card span8"><h2>Our objective</h2><p>To provide an interactive mathematical learning environment that connects abstract algebra and number theory with a simplified cryptographic application, helping students explore ring structures, modular arithmetic, Fermat's Little Theorem, Euler's Theorem and RSA step by step.</p><h3>Group Members</h3><div class="list"><div class="list-item member"><b>Muhammad Shahzaib</b> <span>BSM-24-48</span></div><div class="list-item member"><b>Sania Sajid</b> <span>BSM-24-21</span></div><div class="list-item member"><b>Sana Hameed</b> <span>BSM-24-14</span></div></div></div><div class="card span4"><h3>Artifact Information</h3><p><b>Course:</b> Abstract Algebra</p><p><b>Program:</b> BS Mathematics</p><p><b>Semester:</b> 5th Semester</p><p><b>Artifact:</b> Ring Explorer + Fermat/Euler RSA Capstone</p><p><b>Group:</b> 08</p></div><div class="card span12"><h3>References & further reading</h3><p>Suggested study references: standard abstract algebra textbooks covering rings and modular arithmetic; number theory textbooks covering Fermat's Little Theorem and Euler's Theorem; introductory cryptography textbooks covering RSA.</p><small>Before submission, replace this suggested reference note with the exact books, course notes or sources used by your group.</small></div></div>
+</section>
+
+<div class="footer"><span>RingLab · Interactive Algebra & RSA Studio</span><span>Educational demonstration · Responsive HTML</span></div>
+</main>
+</div>
+<script>
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const el=document.getElementById(id);if(el)el.classList.add('active');
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('nav').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page);
+});
+function mod(x,n){return ((x%n)+n)%n}
+function makeTable(n,op){
+ let html='<table><thead><tr><th>'+op+'</th>'+Array.from({length:n},(_,i)=>'<th>'+i+'</th>').join('')+'</tr></thead><tbody>';
+ for(let i=0;i<n;i++){html+='<tr><th>'+i+'</th>';for(let j=0;j<n;j++)html+='<td>'+mod(op==='+'?i+j:i*j,n)+'</td>';html+='</tr>'}
+ return html+'</tbody></table>'
+}
+function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){let t=b;b=a%b;a=t}return a}
+function guideExplain(){
+ let topic=document.getElementById('guideTopic').value,q=document.getElementById('guideQuestion').value.trim(),html='';
+ const intro=q?'<p><b>Your question:</b> '+q.replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))+'</p>':'';
+ if(topic==='ring')html='<h3>Rings & ℤₙ</h3><div class="step">A ring is a set with addition and multiplication obeying ring laws.</div><div class="step">ℤₙ contains the remainders 0, 1, …, n−1.</div><div class="step">Example in ℤ₅: 4+3=7, but 7 leaves remainder 2, so 4+3 ≡ 2 (mod 5).</div><div class="step">These modular operations satisfy the ring properties. If n is prime, ℤₙ is a field.</div>';
+ else if(topic==='fermat')html='<h3>Fermat’s Little Theorem</h3><div class="step">If p is prime and p does not divide a, then a^(p−1) ≡ 1 (mod p).</div><div class="step">Example: 2⁶ ≡ 1 (mod 7). Because 2 is not divisible by 7 and 7 is prime.</div><div class="step">It helps reduce powers modulo a prime. It is not the same as Fermat’s Last Theorem.</div>';
+ else if(topic==='euler')html='<h3>Euler’s Theorem</h3><div class="step">If gcd(a,n)=1, then a^φ(n) ≡ 1 (mod n).</div><div class="step">φ(n) counts the numbers from 1 to n that are relatively prime to n.</div><div class="step">Example: φ(10)=4 and 3⁴=81 ≡ 1 (mod 10).</div><div class="step">Euler’s theorem generalizes Fermat’s Little Theorem.</div>';
+ else if(topic==='rsa')html='<h3>RSA workflow</h3><div class="step">Choose two distinct primes p and q; multiply them to get n.</div><div class="step">Calculate φ(n)=(p−1)(q−1), choose e coprime to φ(n), and compute d as its modular inverse.</div><div class="step">The public key is (n,e), while the private key includes d.</div><div class="step">Textbook encryption is c ≡ mᵉ mod n and decryption m ≡ cᵈ mod n. Real RSA requires standardized padding and careful implementation.</div>';
+ else if(topic==='inverse')html='<h3>Modular inverse</h3><div class="step">An inverse of e modulo φ(n) is a number d satisfying ed ≡ 1 (mod φ(n)).</div><div class="step">It exists exactly when gcd(e,φ(n))=1.</div><div class="step">The extended Euclidean algorithm finds such an inverse efficiently.</div><div class="step">Example: 7×23=161 ≡ 1 (mod 40), so 23 is an inverse of 7 modulo 40.</div>';
+ else html='<h3>Real-world cryptography</h3><div class="step">Cryptography protects information and supports authentication, integrity and secure communication.</div><div class="step">Public-key methods help with key establishment or signatures; symmetric encryption is typically used for bulk data.</div><div class="step">RSA is only one historical and still standardized family of cryptographic mechanisms; never use this small-number classroom demo for real data.</div>';
+ document.getElementById('guideOutput').innerHTML=intro+html;
+}
+function renderRing(){
+ let n=Number(document.getElementById('modulus').value);
+ if(!Number.isInteger(n)||n<2||n>12){document.getElementById('ringInfo').innerHTML='<span class="bad">Choose n between 2 and 12.</span>';return}
+ document.getElementById('elements').textContent='{ 0, 1, 2, …, '+(n-1)+' } = ℤ₍'+n+'₎';
+ document.getElementById('addTable').innerHTML=makeTable(n,'+');
+ document.getElementById('mulTable').innerHTML=makeTable(n,'×');
+ let units=Array.from({length:n},(_,i)=>i).filter(i=>gcd(i,n)===1);
+ document.getElementById('ringInfo').innerHTML='<b class="math">ℤ₍'+n+'₎</b><br>Elements: '+n+'<br>Multiplicative units: <span class="math">{'+units.join(', ')+'}</span><br>φ('+n+') = '+units.length;
+ let msg='<b>Properties in this example</b><br><br>• Addition modulo n forms an abelian group.<br>• Multiplication modulo n is associative and distributive over addition.<br>• Multiplicative identity: 1 (for n ≥ 2).<br>• '+(isPrime(n)?'<span class="ok">Since n is prime, ℤₙ is a field.</span>':'<span class="highlight">Since n is composite, ℤₙ is not a field.</span>')+'<br>• Units are elements relatively prime to n: { '+units.join(', ')+' }.';
+ if(n===4||n===6||n===8||n===9||n===10||n===12)msg+='<br>• <span class="highlight">Composite modulus example:</span> nonzero zero-divisors may occur.';
+ document.getElementById('ringProperties').innerHTML=msg;
+ let explain='In ℤₙ, we use the remainders 0 through '+(n-1)+'. Addition and multiplication wrap around whenever a result reaches n. For example, '+(n-1)+' + 1 ≡ 0 (mod '+n+'). ';
+ explain+='This is a ring because the modular operations inherit the ring laws from integer arithmetic. ';
+ explain+=isPrime(n)?'Because the modulus is prime, every nonzero element has a multiplicative inverse, so this ring is also a field.':'Because n is composite, at least one nonzero residue may fail to have an inverse; the ring is not a field.';
+ document.getElementById('ringExplain').innerHTML=explain;
+}
+function powmod(a,k,n){if(n<1||k<0)return NaN;let r=1%n;a=mod(a,n);while(k>0){if(k%2===1)r=(r*a)%n;a=(a*a)%n;k=Math.floor(k/2)}return r}
+function phi(n){let c=0;for(let i=1;i<=n;i++)if(gcd(i,n)===1)c++;return c}
+function calculatePower(){
+ let a=Number(document.getElementById('base').value),k=Number(document.getElementById('exponent').value),n=Number(document.getElementById('modn').value);
+ if(!Number.isInteger(a)||!Number.isInteger(k)||!Number.isInteger(n)||k<0||n<2){document.getElementById('powerOutput').innerHTML='<span class="bad">Please enter integer values and n ≥ 2, k ≥ 0.</span>';return}
+ let r=powmod(a,k,n),ph=phi(n),cop=gcd(a,n)===1,prime=isPrime(n);
+ let out='<div class="math">'+a+'<sup>'+k+'</sup> mod '+n+' = '+r+'</div><div class="step"><b>Result:</b> The remainder is <span class="highlight">'+r+'</span>.</div><div class="step">Euler totient: φ('+n+') = '+ph+'</div>';
+ if(cop){out+='<div class="step ok">gcd('+a+', '+n+') = 1. Euler’s theorem applies: a<sup>φ(n)</sup> ≡ 1 (mod n).</div>';out+='<div class="step">Exponent '+k+' can be reduced modulo φ(n) when applying Euler’s theorem: '+k+' mod '+ph+' = '+(k%ph)+'.</div>'}
+ else out+='<div class="step highlight">gcd('+a+', '+n+') = '+gcd(a,n)+' ≠ 1. Euler’s theorem in this form does not apply.</div>';
+ if(prime&&a%n!==0)out+='<div class="step ok">n='+n+' is prime and n does not divide a: Fermat’s Little Theorem also applies.</div>';
+ else if(prime)out+='<div class="step">Fermat’s condition p ∤ a is not met, though the congruence aᵖ ≡ a (mod p) still holds.</div>';
+ document.getElementById('powerOutput').innerHTML=out;
+ let simple='We are finding the remainder when '+a+' raised to '+k+' is divided by '+n+'. The remainder is '+r+'. ';
+ if(cop){simple+='Since gcd('+a+', '+n+') = 1, Euler’s theorem tells us that powers can repeat modulo n, with a^φ(n) congruent to 1. Here φ('+n+') = '+ph+'. '}
+ else{simple+='Because the base and modulus are not coprime, Euler’s theorem in its standard form cannot be used for this base and modulus. We still computed the remainder directly. '}
+ if(prime&&a%n!==0)simple+='The modulus is prime and the base is not divisible by it, so Fermat’s Little Theorem also applies.';
+ document.getElementById('powerExplain').innerHTML=simple;
+}
+let rsaState=null;
+function inverse(e,m){let t=0,nt=1,r=m,nr=e;while(nr!==0){let q=Math.floor(r/nr);[t,nt]=[nt,t-q*nt];[r,nr]=[nr,r-q*nr]}if(r!==1)return null;return mod(t,m)}
+function generateKeys(){
+ let p=Number(document.getElementById('p').value),q=Number(document.getElementById('q').value),e=Number(document.getElementById('e').value);
+ if(!isPrime(p)||!isPrime(q)||p===q){document.getElementById('keyOutput').innerHTML='<span class="bad">p and q must be distinct primes (2–97).</span>';rsaState=null;return}
+ let n=p*q,ph=(p-1)*(q-1),d=inverse(e,ph);
+ if(!Number.isInteger(e)||e<=1||e>=ph||gcd(e,ph)!==1||d===null){document.getElementById('keyOutput').innerHTML='<span class="bad">Choose e with 1 &lt; e &lt; φ(n) and gcd(e,φ(n)) = 1.</span>';rsaState=null;return}
+ rsaState={p,q,n,ph,e,d};
+ document.getElementById('keyOutput').innerHTML='<div class="step"><b>Step 1:</b> p = '+p+', q = '+q+'</div><div class="step"><b>Step 2:</b> n = p × q = '+n+'</div><div class="step"><b>Step 3:</b> φ(n) = (p−1)(q−1) = '+ph+'</div><div class="step"><b>Step 4:</b> e = '+e+' and gcd(e, φ(n)) = 1</div><div class="step"><b>Step 5:</b> d = e⁻¹ mod φ(n) = <span class="highlight">'+d+'</span></div><div class="output"><b>Public key:</b> (n, e) = ('+n+', '+e+')<br><b>Private key:</b> (n, d) = ('+n+', '+d+')</div><small>These small values are for demonstration only and are not secure.</small>';
+ document.getElementById('rsaProof').innerHTML='<div class="step"><b>1.</b> d is selected as the inverse of e modulo φ(n). Therefore ed ≡ 1 (mod φ(n)), so ed=1+kφ(n) for an integer k.</div><div class="step"><b>2.</b> For a message m coprime to n, Euler’s theorem gives m<sup>φ(n)</sup> ≡ 1 (mod n). Hence m<sup>ed</sup> = m·(m<sup>φ(n)</sup>)<sup>k</sup> ≡ m (mod n).</div><div class="step"><b>3.</b> If m is not coprime to n, the general correctness argument checks the congruence separately modulo p and q using Fermat’s theorem (including the divisible cases), then combines the results with CRT. Thus m<sup>ed</sup> ≡ m modulo both p and q, and consequently modulo n=pq.</div><div class="step"><b>For your selected numbers:</b> ed = '+(e*d)+' and φ(n) = '+ph+'. Verify: ed mod φ(n) = '+mod(e*d,ph)+'.</div><small>Proof outline: educational only. The demo uses small values and textbook RSA, not secure encryption.</small>';
+ document.getElementById('encryptOutput').innerHTML='Ready to encrypt.';
+ document.getElementById('decryptOutput').innerHTML='Ready to decrypt.';
+}
+function encryptMessage(){
+ if(!rsaState){document.getElementById('encryptOutput').innerHTML='<span class="bad">Generate valid keys first.</span>';return}
+ let m=Number(document.getElementById('message').value);
+ if(!Number.isInteger(m)||m<0||m>=rsaState.n){document.getElementById('encryptOutput').innerHTML='<span class="bad">Message must be an integer from 0 to n−1 ('+(rsaState.n-1)+').</span>';return}
+ let c=powmod(m,rsaState.e,rsaState.n);document.getElementById('cipher').value=c;
+ document.getElementById('encryptOutput').innerHTML='<div class="step">Message m = '+m+'</div><div class="step">Encryption: c ≡ m<sup>e</sup> mod n</div><div class="step math">'+m+'<sup>'+rsaState.e+'</sup> mod '+rsaState.n+' = '+c+'</div><div class="output"><b class="highlight">Ciphertext c = '+c+'</b></div>';
+ document.getElementById('decryptOutput').innerHTML='Ciphertext is ready. Click Decrypt.';
+}
+function decryptMessage(){
+ if(!rsaState){document.getElementById('decryptOutput').innerHTML='<span class="bad">Generate valid keys first.</span>';return}
+ let c=Number(document.getElementById('cipher').value);
+ if(!Number.isInteger(c)||c<0||c>=rsaState.n){document.getElementById('decryptOutput').innerHTML='<span class="bad">Ciphertext must be from 0 to n−1.</span>';return}
+ let m=powmod(c,rsaState.d,rsaState.n);
+ document.getElementById('decryptOutput').innerHTML='<div class="step">Ciphertext c = '+c+'</div><div class="step">Decryption: m ≡ c<sup>d</sup> mod n</div><div class="step math">'+c+'<sup>'+rsaState.d+'</sup> mod '+rsaState.n+' = '+m+'</div><div class="output"><b class="ok">Recovered message m = '+m+'</b></div>';
+}
+
+function showInverseSteps(){
+ let a=Number(document.getElementById('invA').value),m=Number(document.getElementById('invM').value),out=document.getElementById('invOutput');
+ if(!Number.isInteger(a)||!Number.isInteger(m)||m<2){out.innerHTML='<span class="bad">Enter integer a and modulus m ≥ 2.</span>';return}
+ let oldR=a,r=m,oldS=1,s=0,rows=[];while(r!==0){let q=Math.floor(oldR/r);rows.push(' '+oldR+' = '+q+' × '+r+' + '+(oldR-q*r));[oldR,r]=[r,oldR-q*r];[oldS,s]=[s,oldS-q*s]}
+ let g=Math.abs(oldR),inv=g===1?mod(oldS,m):null;
+ out.innerHTML='<div class="step">Euclidean divisions:<br>'+rows.join('<br>')+'</div><div class="step">gcd('+a+', '+m+') = '+g+'</div>'+(inv===null?'<div class="step highlight">Since gcd is not 1, no inverse exists.</div>':'<div class="step ok">Inverse = '+inv+'. Check: '+a+' × '+inv+' = '+(a*inv)+' ≡ 1 (mod '+m+').</div>')+'<p><b>Explanation:</b> The algorithm repeatedly divides and records remainders until the remainder is zero. Back-substitution expresses the gcd as a combination of a and m; when gcd=1, the coefficient of a gives the inverse modulo m.</p>';
+}
+function checkZeroDivisors(){let n=Number(document.getElementById('zdN').value),out=document.getElementById('zdOutput');if(!Number.isInteger(n)||n<2||n>30){out.innerHTML='<span class="bad">Choose n between 2 and 30.</span>';return}let pairs=[];for(let a=1;a<n;a++)for(let b=1;b<n;b++)if((a*b)%n===0)pairs.push(a+' × '+b+' ≡ 0 (mod '+n+')');let units=Array.from({length:n},(_,i)=>i).filter(i=>gcd(i,n)===1);out.innerHTML='<div>ℤ₍'+n+'₎ is '+(isPrime(n)?'<span class="ok">a field (prime modulus).</span>':'<span class="highlight">not a field (composite modulus).</span>')+'</div><div>Units: { '+units.join(', ')+' }</div><div class="step">Nonzero zero-divisor examples:<br>'+(pairs.length?pairs.slice(0,12).join('<br>'):'None found')+'</div><p>Why? A nonzero product can become congruent to zero because n divides the product.</p>'}
+function solveCRT(){let a=Number(document.getElementById('crtA').value),m=Number(document.getElementById('crtM').value),b=Number(document.getElementById('crtB').value),n=Number(document.getElementById('crtN').value),out=document.getElementById('crtOutput');if(![a,m,b,n].every(Number.isInteger)||m<2||n<2||gcd(m,n)!==1){out.innerHTML='<span class="bad">Use integer values, moduli ≥ 2, and coprime moduli.</span>';return}let limit=m*n,x=null;for(let i=0;i<limit;i++)if(mod(i,m)===mod(a,m)&&mod(i,n)===mod(b,n)){x=i;break}out.innerHTML='<div class="step">We seek x such that x ≡ '+mod(a,m)+' (mod '+m+') and x ≡ '+mod(b,n)+' (mod '+n+').</div><div class="step">Search within one combined period, mn = '+limit+'. The value satisfying both is x = '+x+'.</div><div class="output math">x ≡ '+x+' (mod '+limit+')</div><p>Check: '+x+' mod '+m+' = '+mod(x,m)+' and '+x+' mod '+n+' = '+mod(x,n)+'. Since the moduli are coprime, this solution repeats every '+limit+'.</p>'}
+
+const presentSteps=[{t:'Step 1 · Start with the problem',x:'Why should two systems be able to exchange a message without first sharing a secret key? Public-key cryptography uses a public key for encryption and a private key for decryption within secure protocols.'},{t:'Step 2 · Explore the ring',x:'Show the set ℤₙ. Addition and multiplication use remainders. Discuss the ring laws and compare prime and composite modulus examples.'},{t:'Step 3 · Identify units & zero divisors',x:'An element is a unit when gcd(a,n)=1 and it has a multiplicative inverse. A nonzero zero divisor can multiply another nonzero element to produce zero modulo n.'},{t:'Step 4 · Connect the theorems',x:'Euler says a^φ(n) ≡ 1 (mod n) when gcd(a,n)=1. Fermat is the special case where n is prime. Use the power calculator to show how exponentiation is computed.'},{t:'Step 5 · Build RSA keys',x:'Choose distinct primes p and q, compute n=pq and φ(n), select e coprime to φ(n), then calculate d as the inverse of e modulo φ(n). Public key (n,e); private key (n,d).'},{t:'Step 6 · Encrypt, decrypt and prove',x:'Encryption is c ≡ m^e (mod n); decryption is m ≡ c^d (mod n). Since ed ≡ 1 mod φ(n), Euler explains the exponent relation for coprime messages. CRT supports the general proof modulo p and q.'},{t:'Step 7 · Explain real-world limits',x:'Textbook RSA with tiny primes is not secure. Real systems use standardized padding, large keys, secure implementations, authentication, key management and usually hybrid encryption. Our artifact is a mathematical demonstration.'}];let presentIndex=0;function showPresent(){document.getElementById('presentTitle').textContent=presentSteps[presentIndex].t;document.getElementById('presentText').textContent=presentSteps[presentIndex].x;document.getElementById('presentCount').textContent=(presentIndex+1)+' / '+presentSteps.length}function presentNext(){presentIndex=Math.min(presentSteps.length-1,presentIndex+1);showPresent()}function presentPrev(){presentIndex=Math.max(0,presentIndex-1);showPresent()}
+renderRing();calculatePower();showPresent();
+</script>
+</body>
+</html>
